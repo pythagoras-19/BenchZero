@@ -1,0 +1,45 @@
+services:
+  dut:
+    image: benchzero:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command:
+      - ./dut_simulator
+      - --host
+      - 0.0.0.0
+      - --port
+      - "9000"
+      - --fault
+      - ${BENCHZERO_FAULT:-none}
+    expose:
+      - "9000"
+    healthcheck:
+      test:
+        - CMD
+        - ./benchzero_tester
+        - --host
+        - 127.0.0.1
+        - --port
+        - "9000"
+      interval: 1s
+      timeout: 2s
+      retries: 10
+      start_period: 1s
+    init: true
+
+  tester:
+    image: benchzero:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      dut:
+        condition: service_healthy
+    command:
+      - ./benchzero_tester
+      - --host
+      - dut
+      - --port
+      - "9000"
+    init: true

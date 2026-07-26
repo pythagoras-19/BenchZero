@@ -1,0 +1,13 @@
+.git
+.gitignore
+.DS_Store
+build/
+build-*/
+docs/
+scripts/
+tests/
+src/benchy
+src/main.c
+*.o
+*.dSYM
+

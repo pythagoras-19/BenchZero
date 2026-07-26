@@ -99,6 +99,45 @@ Then run the tester in another terminal:
 
 Both programs support `--help`. Add `--debug` to print protocol traffic.
 
+## Running with Docker
+
+BenchZero can run without a host C toolchain by using Docker. The image uses a
+multi-stage Alpine build: CMake and the compiler remain in the builder stage,
+while the final image contains only the two executables and their runtime
+environment.
+
+The simplest containerized run starts the simulator and tester as separate
+Compose services:
+
+```bash
+./scripts/run_docker.sh
+```
+
+The containers communicate over Compose's private network. The simulator is not
+published to the host, and the tester waits for its health check before starting.
+The script returns the tester's exit code and removes both containers.
+
+Run an injected-fault scenario by passing its name:
+
+```bash
+./scripts/run_docker.sh overtemperature
+```
+
+Docker Compose can also be invoked directly:
+
+```bash
+docker compose up --build --abort-on-container-exit --exit-code-from tester
+docker compose down
+```
+
+To build only the image:
+
+```bash
+docker build -t benchzero:local .
+```
+
+The default image command runs the DUT on `0.0.0.0:9000`.
+
 ## Fault injection
 
 Faults are deterministic: selecting the same fault produces the same behavior
